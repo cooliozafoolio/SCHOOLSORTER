@@ -173,9 +173,19 @@ section{padding:22px 0 0}
  #tutorTab{writing-mode:horizontal-tb;top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:16px;transform:none;border-radius:999px;padding:0 20px;min-height:48px}
  .stat{flex:1 1 40%}
 }
+
+/* cursor focus: soft glow, parallax, tilt (mouse/trackpad only) */
+#glow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:6;
+ background:radial-gradient(circle,rgba(190,178,255,.72) 0%,rgba(255,190,155,.55) 30%,rgba(160,228,196,.3) 50%,transparent 70%);mix-blend-mode:multiply;opacity:0;transition:opacity .5s;will-change:transform}
+#glow.on{opacity:1}
+.sky i{will-change:transform}
+.tilt{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;will-change:transform}
+.tilt.lift{box-shadow:0 2px 4px rgba(22,22,29,.04),0 18px 40px rgba(90,72,196,.10)}
+@media(prefers-reduced-motion:reduce),(hover:none){#glow{display:none}}
 </style>
 </head>
 <body>
+<div id="glow" aria-hidden="true"></div>
 <div id="intro" aria-hidden="true"><div class="imark"><div class="idots"></div><div class="iword"><span>School Sorter</span></div></div></div>
 
 <header class="top">
@@ -723,6 +733,41 @@ function inClaude(){
    if(!s.metadata.fromCache)gotI=true;ready();refresh();
   },()=>{gotI=true;ready()});
  })();
+}
+}
+</script>
+<script>
+/* cursor focus effect */
+{
+const fine=matchMedia("(hover:hover) and (pointer:fine)"),calm=matchMedia("(prefers-reduced-motion: reduce)");
+if(fine.matches&&!calm.matches){
+ const glow=document.getElementById("glow"),blobs=()=>document.querySelectorAll("#sky i");
+ const layers=[[".top .wrap",-16,-10],[".tabsbar .wrap",-10,-4],["#app main",-9,-7],["#onboard .wrap",-9,-7]];
+ const depth=[90,-70,110,-80];
+ let tx=innerWidth/2,ty=innerHeight/3,cx=tx,cy=ty,run=false;
+ function frame(){
+  cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;
+  const dx=(cx/innerWidth-.5)*2,dy=(cy/innerHeight-.5)*2;
+  glow.style.transform=`translate3d(${cx}px,${cy}px,0)`;
+  blobs().forEach((b,i)=>{const d=depth[i%depth.length];b.style.transform=`translate3d(${dx*d}px,${dy*d*.7}px,0)`});
+  for(const[sel,x,y]of layers){const el=document.querySelector(sel);if(el)el.style.transform=`translate3d(${dx*x}px,${dy*y}px,0)`}
+  if(Math.abs(tx-cx)+Math.abs(ty-cy)>.3)requestAnimationFrame(frame);else run=false;
+ }
+ const kick=()=>{if(!run){run=true;requestAnimationFrame(frame)}};
+ const TILT=".card,.chead,.rsec,.stat,.ochip,.date";
+ let cur=null;
+ const reset=el=>{if(el){el.style.transform="";el.classList.remove("lift")}};
+ addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse")return;
+  tx=e.clientX;ty=e.clientY;glow.classList.add("on");kick();
+  const el=e.target.closest&&e.target.closest(TILT);
+  if(el!==cur){reset(cur);cur=el;if(el)el.classList.add("tilt","lift")}
+  if(el){const r=el.getBoundingClientRect(),k=Math.max(3,Math.min(9,900/Math.max(r.width,r.height)*1.6));
+   const rx=((e.clientY-r.top)/r.height-.5)*-k,ry=((e.clientX-r.left)/r.width-.5)*k;
+   el.style.transform=`perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`}
+ },{passive:true});
+ document.documentElement.addEventListener("pointerleave",()=>{glow.classList.remove("on");reset(cur);cur=null;tx=innerWidth/2;ty=innerHeight/3;kick()});
+ addEventListener("blur",()=>{glow.classList.remove("on")});
 }
 }
 </script>
