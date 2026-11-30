@@ -266,11 +266,12 @@ section{padding:22px 0 0}
  </form>
 </div>
 
-<!-- AI settings sheet (GitHub / standalone only) -->
+<!-- AI info sheet (GitHub / standalone only) -->
 <div class="sheet" id="aiSheet" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
- <div class="shead"><h2 id="aiTitle">AI settings</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
- <p class="note">Sorting, the rundown, AI reference sheets and the tutor use Claude through your own Anthropic API key (get one at console.anthropic.com; usage is billed to that account). The key is saved only in this browser. It is never in the code or your GitHub repo. Everything else works without a key.</p>
- <div class="row"><input id="keyIn" type="password" placeholder="sk-ant-…" autocomplete="off" style="flex:1 1 240px"><button id="keySave" type="button">Save key</button><button id="keyDel" type="button" class="ghost">Remove</button></div>
+ <div class="shead"><h2 id="aiTitle">AI: free ChatGPT</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+ <p>Sorting, the rundown, AI reference sheets and the tutor use <b>ChatGPT for free through Puter</b>. No API key needed.</p>
+ <p class="note">The first time you use an AI feature, a Puter window pops up: sign in or make a free Puter account. Free accounts get a usage allowance; if it runs out, AI features pause until it refills. What you send (your assignments and questions) goes to Puter and OpenAI to get an answer.</p>
+ <div class="row"><button class="ghost" id="puterOut" type="button">Sign out of Puter</button></div>
  <p class="note" id="keyMsg"></p>
 </div>
 
@@ -570,26 +571,27 @@ function addDemo(){
 }
 
 /* ================= AI: one interface, two engines ================= */
-const KEY="assign-sorter-key";
-const getKey=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return""}};
-const MODELS={complex:"claude-opus-5-5",default:"claude-sonnet-5-5"};
-async function apiCall(input,opts={}){
- const key=getKey();
- if(!key)throw{code:"no_key",text:"Add your Anthropic API key in AI settings (top right) to use this."};
- const messages=typeof input==="string"?[{role:"user",content:input}]:input;
- const model=opts.model||MODELS[opts.modelTier]||MODELS.default;let res;
- try{res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:opts.signal,
-  headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-  body:JSON.stringify({model,max_tokens:4000,messages,stream:true})})}catch(e){throw{code:"network",text:"Couldn't reach Claude. Check your internet connection."}}
- if(!res.ok){let m="";try{m=(await res.json()).error?.message||""}catch(e){}
-  throw{code:res.status===429?"rate_limited":"api",text:res.status===401?"That API key didn't work. Check it in AI settings.":res.status===429?"Too many requests — wait a minute and try again.":"Claude returned an error"+(m?": "+m:".")}}
- const rd=res.body.getReader(),dec=new TextDecoder();let buf="",text="";
- for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
-  while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith("data:"))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
-   if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){text+=ev.delta.text;opts.onText&&opts.onText({text})}
-   if(ev.type==="error")throw{code:"api",text:"Claude returned an error: "+(ev.error&&ev.error.message||"unknown")}}}
+/* Standalone (GitHub) engine: free ChatGPT through Puter.js — no API key; the student signs in to a free Puter account on first use */
+const GPT_MODEL="gpt-6-luna";
+let puterP=null;
+function loadPuter(){
+ if(window.puter&&window.puter.ai)return Promise.resolve(window.puter);
+ if(!puterP)puterP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://js.puter.com/v2/";
+  sc.onload=()=>window.puter&&window.puter.ai?ok(window.puter):no();sc.onerror=()=>{puterP=null;no()};document.head.appendChild(sc)});
+ return puterP.catch(()=>{puterP=null;throw{code:"network",text:"Couldn't load the free ChatGPT service. Check your internet connection — some school networks block it."}});
+}
+const flat=input=>typeof input==="string"?input:input.length===1?input[0].content:
+ input.map((m,i)=>(i===0?"":m.role==="user"?"Student: ":"Tutor: ")+m.content).join("\n\n")+"\n\nReply as the tutor to the student's last message.";
+async function gptCall(input,opts={}){
+ const p=await loadPuter();let text="",res;
+ try{res=await p.ai.chat(flat(input),{model:GPT_MODEL,stream:true})}
+ catch(e){const m=String(e&&(e.message||e.error&&e.error.message||e)||"");
+  throw{code:"api",text:/insufficient|funds|credit|limit|quota/i.test(m)?"Your free ChatGPT allowance on Puter has run out for now. Try again later.":/auth|sign|cancel|popup/i.test(m)?"Sign in to your free Puter account when the window pops up, then try again.":"ChatGPT returned an error"+(m?": "+m.slice(0,140):".")}}
+ for await(const part of res){if(part&&typeof part.text==="string"&&part.text){text+=part.text;opts.onText&&opts.onText({text})}}
+ if(!text)throw{code:"api",text:"ChatGPT didn't send an answer. Try again."};
  return{text};
 }
+const apiCall=gptCall;
 async function ask(input,opts){if(!sample)throw{code:"none",text:"Claude isn't available in this view."};return sample(input,opts)}
 async function askJson(input,opts){
  if(!sample)throw{code:"none",text:"Claude isn't available in this view."};
@@ -687,10 +689,9 @@ $("tin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchM
 $("tin").addEventListener("input",e=>{e.target.style.height="";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
 
 /* ================= AI settings (standalone) ================= */
-function keyUI(){const k=getKey();$("keyMsg").textContent=k?"Key saved in this browser (ends in …"+k.slice(-4)+").":"No key saved — AI features are off.";$("aiBtn").textContent=k?"AI settings":"Turn on AI";$("keyDel").hidden=!k}
+function keyUI(){$("aiBtn").textContent="AI: ChatGPT";$("tmodel").textContent="ChatGPT (free via Puter) · knows your classes and assignments"}
 $("aiBtn").addEventListener("click",()=>{closeTutor();$("aiSheet").classList.add("on");$("scrim").classList.add("on")});
-$("keySave").addEventListener("click",()=>{const v=$("keyIn").value.trim();if(!v){$("keyMsg").textContent="Paste a key first.";return}try{localStorage.setItem(KEY,v)}catch(e){}$("keyIn").value="";keyUI()});
-$("keyDel").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}keyUI()});
+$("puterOut").addEventListener("click",async()=>{try{const p=await loadPuter();await p.auth.signOut();$("keyMsg").textContent="Signed out. You'll be asked to sign in next time you use AI."}catch(e){$("keyMsg").textContent="You're not signed in."}});
 
 /* ================= start ================= */
 function boot(){

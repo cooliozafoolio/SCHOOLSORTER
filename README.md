@@ -12,9 +12,9 @@ Everything is in one file: `index.html`. No build step and no installs.
 - **Sorted by due date:** Overdue, Today & tomorrow, This week, Later, No due date, Finished
 - **Paste to sort (AI):** Claude pulls the assignments, due dates, classes and a plain-English summary out of whatever you paste
 - **Rundown (AI):** a short plan for today and the week
-- **AI Tutor (Claude Opus 5.5):** explains topics, works through problems step by step, quizzes you, and knows your assignment list
+- **AI Tutor (ChatGPT):** explains topics, works through problems step by step, quizzes you, and knows your assignment list
 - **Without AI:** add, edit, mark done, delete and filter by class all work with no key
-- Your classes, assignments and key are saved in your browser (localStorage) and nowhere else
+- Your classes and assignments are saved in your browser (localStorage)
 
 ## Open it on a Chromebook
 
@@ -29,19 +29,20 @@ Everything is in one file: `index.html`. No build step and no installs.
 
 Download `index.html` to your Chromebook's Files app and double-click it. It opens in Chrome.
 
-## Turning on AI features
+## AI features: free ChatGPT, no key
 
-AI sorting, the rundown, AI reference sheets and the tutor call Claude with **your own Anthropic API key**:
+AI sorting, the rundown, AI reference sheets and the AI tutor use **ChatGPT for free through [Puter.js](https://docs.puter.com)**. You don't need an API key.
 
-1. Get a key at <https://console.anthropic.com> (API usage is billed to that account).
-2. In the app, tap **Turn on AI** at the top right, paste the key and press **Save key**.
+1. Use any AI feature, like **Sort it for me** or the **AI Tutor**.
+2. The first time, a Puter window pops up. Sign in, or create a free Puter account.
+3. That's it. Free accounts include a usage allowance, so AI features pause if it runs out.
 
-The key is stored only in your browser's localStorage on that device. It is **never** written into the code, so it won't end up in your GitHub repo. Don't commit a key to the repository, and don't share a device profile you've saved a key on.
+What you send to the AI (assignment text and tutor questions) goes to Puter and OpenAI to generate answers. Tap **AI: ChatGPT** at the top right to sign out of Puter.
 
-Models used: `claude-opus-5-5` for the tutor and `claude-sonnet-5-5` for sorting and the rundown. You can change them in the `MODELS` line in `index.html`.
+The model is set by `GPT_MODEL` in `index.html`.
 
 ## Notes
 
 - Data lives in one browser. Opening the app on a different computer or browser starts with an empty list.
-- If your school manages your Chromebook, it may block GitHub Pages or calls to api.anthropic.com. The non-AI features still work.
+- If your school manages your Chromebook, it may block GitHub Pages or Puter. The non-AI features still work.
 - The opening animation is skipped if your device is set to reduce motion.
