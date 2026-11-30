@@ -1,6 +1,6 @@
 # School Sorter
 
-A pastel, single-page planner for school assignments. On first launch you pick your classes, and each class gets its own tab with a reference sheet (formulas, key facts, dates, verb charts) and its own assignment list. Paste in a Google Classroom to-do list, a syllabus, or your own notes. It sorts everything by due date, explains what each assignment asks you to do, and gives you a rundown of what to tackle first. An AI tutor in a side panel uses Claude Opus 5.5 to help you study.
+A pastel, single-page planner for school assignments. On first launch you pick your classes, and each class gets its own tab with a reference sheet (formulas, key facts, dates, verb charts) and its own assignment list. Paste in a Google Classroom to-do list, a syllabus, or your own notes. It sorts everything by due date, explains what each assignment asks you to do, and gives you a rundown of what to tackle first. An AI tutor in a side panel uses ChatGPT (free, no key) to help you study.
 
 Everything is in one file: `index.html`. No build step and no installs.
 
