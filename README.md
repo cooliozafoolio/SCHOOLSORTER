@@ -1,17 +1,20 @@
-# My Assignments
+# School Sorter
 
-A clean, single-page planner for school assignments. Paste in a Google Classroom to-do list, a syllabus, or your own notes. It sorts everything by due date, explains what each assignment asks you to do, and gives you a rundown of what to tackle first. An AI tutor in a side panel uses Claude Opus 5.5 to help you study.
+A pastel, single-page planner for school assignments. On first launch you pick your classes, and each class gets its own tab with a reference sheet (formulas, key facts, dates, verb charts) and its own assignment list. Paste in a Google Classroom to-do list, a syllabus, or your own notes. It sorts everything by due date, explains what each assignment asks you to do, and gives you a rundown of what to tackle first. An AI tutor in a side panel uses Claude Opus 5.5 to help you study.
 
 Everything is in one file: `index.html`. No build step and no installs.
 
 ## Features
 
+- **Class picker on first launch:** 18 built-in classes (Algebra 1 & 2, Geometry, Precalculus, Calculus, Statistics, Biology, Chemistry, Physics, Earth Science, English, U.S. & World History, Government, Economics, Spanish, French, Computer Science, Psychology) plus your own custom classes
+- **A tab for each class:** a searchable reference sheet with an Explain button on every entry that sends it to the tutor, plus that class's assignments
+- **AI reference sheets** for custom classes
 - **Sorted by due date:** Overdue, Today & tomorrow, This week, Later, No due date, Finished
 - **Paste to sort (AI):** Claude pulls the assignments, due dates, classes and a plain-English summary out of whatever you paste
 - **Rundown (AI):** a short plan for today and the week
 - **AI Tutor (Claude Opus 5.5):** explains topics, works through problems step by step, quizzes you, and knows your assignment list
 - **Without AI:** add, edit, mark done, delete and filter by class all work with no key
-- Your assignments and your key are saved in your browser (localStorage) and nowhere else
+- Your classes, assignments and key are saved in your browser (localStorage) and nowhere else
 
 ## Open it on a Chromebook
 
@@ -28,10 +31,10 @@ Download `index.html` to your Chromebook's Files app and double-click it. It ope
 
 ## Turning on AI features
 
-AI sorting, the rundown and the tutor call Claude with **your own Anthropic API key**:
+AI sorting, the rundown, AI reference sheets and the tutor call Claude with **your own Anthropic API key**:
 
 1. Get a key at <https://console.anthropic.com> (API usage is billed to that account).
-2. In the app, open **AI settings** at the top, paste the key and press **Save key**.
+2. In the app, tap **Turn on AI** at the top right, paste the key and press **Save key**.
 
 The key is stored only in your browser's localStorage on that device. It is **never** written into the code, so it won't end up in your GitHub repo. Don't commit a key to the repository, and don't share a device profile you've saved a key on.
 
