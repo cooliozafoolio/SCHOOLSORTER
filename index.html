@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Assignments</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230a0a0a%22/%3E%3Cpath d=%22M9 16.5l4.5 4.5L23 11%22 stroke=%22white%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, precise, no clutter — a tool that gets out of the way.
+   IDEA: a clean digital planner page; hairline rules, ink-black type, urgency shown by weight and fill, not colour.
+   PICTURE: the sorted list itself, with big hanging dates down the margin.
+   COLOUR and TYPE: white, black and five grays only; Geist throughout.
+   LAYOUT: big title + next-due figure, input card, rundown, then the grouped list. */
+:root{color-scheme:light;
+--bg:#ffffff;--paper:#fcfcfc;--ink:#0a0a0a;--mute:#8a8a8a;--line:#efefef;--soft:#dedede;--inv:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.02em}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.02;margin:0;font-weight:700;letter-spacing:-.04em}
+.sub{margin:8px 0 0;color:var(--mute)}
+.next{text-align:right}.next b{display:block;font-size:clamp(30px,6vw,44px);line-height:1;font-weight:700;letter-spacing:-.04em;margin:4px 0}
+.next span{font-size:14px;color:var(--mute)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.stat{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap;color:var(--mute)}
+.stat.red{background:var(--ink);border-color:var(--ink);color:var(--inv);font-weight:600}
+section{padding:28px 0 4px}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.03)}
+textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;transition:border-color .15s}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ink)}
+button:focus-visible,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);cursor:pointer;background:var(--ink);color:var(--inv);transition:opacity .15s}
+button:hover{opacity:.85}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--soft)}
+button:disabled{opacity:.45;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--ink);font-size:14px;font-weight:600}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid .full{grid-column:1/-1}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.tip{font-size:14px;color:var(--mute);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.tip b{color:var(--ink);font-weight:600}
+#rundown{white-space:pre-wrap;margin:12px 0 0;line-height:1.65}
+#rundown:empty{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:500;font-size:14px}
+.chip.on{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.group h3{font-size:13px;font-weight:600;color:var(--mute);margin:28px 0 4px;display:flex;gap:8px;align-items:baseline}
+.group h3 small{font-weight:400;font-size:13px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);animation:in .3s ease both}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.item{animation:none}}
+.date{line-height:1}
+.date b{display:block;font-size:32px;font-weight:700;letter-spacing:-.04em}
+.date span{font-size:13px;color:var(--mute)}
+.t{font-weight:600;font-size:17px;margin:0;letter-spacing:-.01em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--mute);margin:4px 0 8px;align-items:center}
+.course{color:var(--ink);font-weight:500}
+.when{white-space:nowrap}
+.soon .when{background:var(--paper);color:var(--ink);padding:1px 8px;border-radius:999px;font-weight:600;border:1px solid var(--soft)}
+.late .when{background:var(--ink);color:var(--inv);padding:1px 8px;border-radius:999px;font-weight:600}
+.what{margin:0;color:#444}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts button{min-height:36px;padding:0 14px;font-size:14px}
+.done .t{text-decoration:line-through;color:var(--mute)}.done .what,.done .date{opacity:.45}
+.empty{padding:32px 16px;text-align:center;color:var(--mute)}
+.big{font-size:20px;font-weight:600;margin:0 0 6px;color:var(--ink)}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.next{text-align:left}.item{grid-template-columns:48px minmax(0,1fr);gap:12px}.date b{font-size:26px}}
+
+/* opening animation */
+#intro{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;pointer-events:none;animation:introOut .6s cubic-bezier(.7,0,.2,1) 1.35s forwards}
+#intro .mark{display:flex;flex-direction:column;align-items:center;gap:14px}
+#intro .word{font-size:clamp(34px,7vw,56px);font-weight:700;letter-spacing:-.04em;overflow:hidden;line-height:1.1}
+#intro .word span{display:inline-block;transform:translateY(110%);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+#intro .word span:nth-child(2){animation-delay:.08s}
+#intro .bar{width:140px;height:2px;background:#eee;border-radius:2px;overflow:hidden}
+#intro .bar i{display:block;height:100%;width:100%;background:#0a0a0a;transform:scaleX(0);transform-origin:left;animation:fill 1s cubic-bezier(.6,0,.2,1) .25s forwards}
+@keyframes rise{to{transform:none}}
+@keyframes fill{to{transform:scaleX(1)}}
+@keyframes introOut{to{opacity:0;transform:translateY(-12px);visibility:hidden}}
+.enter{opacity:0;transform:translateY(14px);animation:enter .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes enter{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}.enter{opacity:1;transform:none;animation:none}}
+
+/* tutor side tab */
+#tutorTab{position:fixed;right:0;top:50%;z-index:30;transform:translateY(-50%);writing-mode:vertical-rl;min-height:0;height:auto;padding:18px 11px;border-radius:14px 0 0 14px;letter-spacing:.02em;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+#scrim{position:fixed;inset:0;z-index:39;background:rgba(10,10,10,.18);opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim.on{opacity:1;pointer-events:auto}
+#tutor{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(440px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.08);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+#tutor.on{transform:none}
+.th{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.th h2{margin:0;font-size:20px}.th p{margin:0;font-size:13px;color:var(--mute)}
+.th button{min-height:40px;width:40px;padding:0;font-size:20px;line-height:1}
+#msgs{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.msg.a{align-self:flex-start;background:#f6f6f6;border-bottom-left-radius:5px}
+.msg.a.wait{color:var(--mute)}
+.hello{color:var(--mute);font-size:15px}.hello b{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
+#sugg{display:flex;gap:8px;overflow-x:auto;padding:0 20px 10px}
+#sugg button{flex:none;min-height:34px;font-size:13px;font-weight:500;padding:0 12px;background:#fff;color:var(--ink);border-color:var(--soft)}
+#tform{display:flex;gap:8px;padding:12px 20px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#tin{min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:11px 16px}
+#tform button{flex:none;width:44px;padding:0;font-size:18px}
+.ask{white-space:nowrap}
+@media(max-width:600px){#tutor{width:100%;border-left:0}#tutorTab{writing-mode:horizontal-tb;top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:16px;transform:none;border-radius:999px;padding:0 20px;min-height:48px}}
+@media(prefers-reduced-motion:reduce){#tutor,#scrim{transition:none}}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><div class="mark"><div class="word"><span>My</span> <span>assignments</span></div><div class="bar"><i></i></div></div></div>
+<header class="enter" style="animation-delay:1.55s">
+ <div class="wrap">
+  <div class="top">
+   <div><h1>My assignments</h1><p class="sub" id="today"></p></div>
+   <div class="next" id="next"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <details id="aiset" class="card" style="margin-top:18px">
+   <summary id="aiSum">AI settings</summary>
+   <p class="note" style="margin-top:0">Sorting, the rundown and the tutor use Claude through your own Anthropic API key (get one at console.anthropic.com). The key is saved only in this browser — it is never put in the code or the GitHub repo. Everything else works without a key.</p>
+   <div class="row"><input id="keyIn" type="password" placeholder="sk-ant-…" autocomplete="off" style="flex:1 1 240px"><button id="keySave" type="button">Save key</button><button id="keyDel" type="button" class="ghost">Remove</button></div>
+   <p class="note" id="keyMsg"></p>
+  </details>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="enter" style="animation-delay:1.71s">
+  <h2>Drop in your assignments</h2>
+  <div class="card">
+   <label for="paste">Paste anything — a syllabus, your class portal list, a Google Classroom to-do list, a teacher's email, your own notes. Claude pulls out each assignment, its due date and what it actually asks you to do.</label>
+   <textarea id="paste" placeholder="e.g. Bio: lab report on enzymes due Fri. Read ch. 7-8 for English by Wednesday. Calc problem set 5 (#1-30 odd) due 12/8…" style="margin-top:8px"></textarea>
+   <p class="tip"><b>From Google Classroom:</b> open classroom.google.com → the ☰ menu → To-do (or a class's Classwork tab), select everything on the page, copy, and paste it here. Due dates and class names come along.</p>
+   <div class="row">
+    <button id="sortBtn">Sort it for me</button>
+    <span class="note" id="sortMsg"></span>
+   </div>
+   <details id="manual">
+    <summary>Or add one yourself</summary>
+    <form id="form" class="grid">
+     <div class="full"><label for="fTitle">Assignment</label><input id="fTitle" required></div>
+     <div><label for="fCourse">Class</label><input id="fCourse" list="courses"></div>
+     <div><label for="fDue">Due date</label><input id="fDue" type="date"></div>
+     <div><label for="fType">Type</label><select id="fType"></select></div>
+     <div><label for="fEffort">Hours (guess)</label><input id="fEffort" type="number" min="0" step="0.5" inputmode="decimal"></div>
+     <div class="full"><label for="fWhat">What it is</label><input id="fWhat"></div>
+     <div class="full row" style="margin:0"><button type="submit" id="fSave">Add assignment</button><button type="button" class="ghost" id="fCancel" hidden>Cancel edit</button></div>
+    </form>
+    <datalist id="courses"></datalist>
+   </details>
+  </div>
+ </section>
+
+ <section class="enter" style="animation-delay:1.80s">
+  <div class="row" style="justify-content:space-between;margin:0">
+   <h2 style="margin:0">Your rundown</h2>
+   <button id="runBtn" class="ghost">Give me the rundown</button>
+  </div>
+  <p class="note" id="runMsg">A quick plan: what's most urgent, what's biggest, and where to start today.</p>
+  <div id="rundown" class="card"></div>
+ </section>
+
+ <section class="enter" style="animation-delay:1.89s">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="row"><button class="ghost" id="clearDone" hidden>Clear finished</button><span class="note" id="saveMsg"></span></div>
+ </section>
+ <div style="height:40px"></div>
+</main>
+
+<button id="tutorTab" aria-controls="tutor" aria-expanded="false">AI Tutor</button>
+<div id="scrim"></div>
+<aside id="tutor" aria-label="AI tutor" aria-hidden="true">
+ <div class="th"><div><h2>AI Tutor</h2><p id="tmodel">Claude Opus 5.5 · knows your assignment list</p></div><button class="ghost" id="tclose" aria-label="Close tutor">×</button></div>
+ <div id="msgs"><div class="hello"><b>Stuck on something?</b>Ask me to explain a topic, walk through a problem step by step, quiz you before a test, or help you plan an essay. I can see your assignment list, so you can just say "help me with the lab report."</div></div>
+ <div id="sugg"></div>
+ <form id="tform"><textarea id="tin" rows="1" placeholder="Ask your tutor…" aria-label="Message"></textarea><button type="submit" aria-label="Send">↑</button></form>
+</aside>
+<script>
+{
+const TYPES=["Essay","Reading","Problem set","Project","Quiz/Test","Lab","Presentation","Other"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY=864e5;
+const todayD=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const daysLeft=s=>{const d=parse(s);return d?Math.round((d-todayD())/DAY):null};
+const whenText=n=>n===null?"No due date":n<0?(n===-1?"1 day late":(-n)+" days late"):n===0?"Due today":n===1?"Due tomorrow":"In "+n+" days";
+
+let items=[],filter="All",editing=null,db=null,col=null,sample=null;
+
+$("today").textContent="Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+$("fType").innerHTML=TYPES.map(t=>`<option>${t}</option>`).join("");
+
+/* ---------- storage: per-person db, else this browser ---------- */
+const LS="assign-sorter-v1";
+function loadLocal(){try{items=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){items=[]}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+function clean(o){return{title:String(o.title||"Untitled").slice(0,200),course:String(o.course||"").slice(0,80),due:parse(o.due)?o.due:"",
+ type:TYPES.includes(o.type)?o.type:"Other",what:String(o.what||"").slice(0,600),effort:Math.max(0,Math.min(200,Number(o.effort)||0)),
+ done:!!o.done,created:Number(o.created)||Date.now()}}
+const newId=()=>"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function put(it){
+ const i=items.findIndex(x=>x.id===it.id);if(i<0)items.push(it);else items[i]=it;render();
+ if(col){try{const{id,...body}=it;await col.doc(id).set(body)}catch(e){$("saveMsg").textContent="Couldn't save that change — try again."}}else saveLocal();
+}
+async function del(id){
+ items=items.filter(x=>x.id!==id);render();
+ if(col){try{await col.doc(id).delete()}catch(e){$("saveMsg").textContent="Couldn't delete — try again."}}else saveLocal();
+}
+
+/* ---------- render ---------- */
+function render(){
+ const open=items.filter(x=>!x.done);
+ const courses=[...new Set(items.map(x=>x.course).filter(Boolean))].sort();
+ $("courses").innerHTML=courses.map(c=>`<option value="${esc(c)}">`).join("");
+ if(filter!=="All"&&!courses.includes(filter))filter="All";
+ $("chips").innerHTML=items.length?["All",...courses].map(c=>`<button class="chip${c===filter?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join(""):"";
+
+ const late=open.filter(x=>{const n=daysLeft(x.due);return n!==null&&n<0}).length;
+ const week=open.filter(x=>{const n=daysLeft(x.due);return n!==null&&n>=0&&n<=7}).length;
+ const hrs=open.filter(x=>{const n=daysLeft(x.due);return n!==null&&n<=7}).reduce((a,x)=>a+(x.effort||0),0);
+ $("stats").innerHTML=items.length?[
+  late?`<span class="stat red">${late} overdue</span>`:"",
+  `<span class="stat">${week} due this week</span>`,
+  hrs?`<span class="stat">~${Math.round(hrs*2)/2} hrs of work this week</span>`:"",
+  `<span class="stat">${items.length-open.length} of ${items.length} done</span>`].join(""):"";
+ const nx=open.filter(x=>x.due&&daysLeft(x.due)>=0).sort((a,b)=>a.due.localeCompare(b.due))[0];
+ $("next").innerHTML=nx?`<span>Next up</span><b>${esc(whenText(daysLeft(nx.due)).replace("Due ",""))}</b><span>${esc(nx.title)}</span>`:"";
+
+ const shown=items.filter(x=>filter==="All"||x.course===filter);
+ const groups=[["Overdue",x=>!x.done&&daysLeft(x.due)!==null&&daysLeft(x.due)<0,"Get these in first"],
+  ["Today & tomorrow",x=>!x.done&&[0,1].includes(daysLeft(x.due))],
+  ["This week",x=>!x.done&&daysLeft(x.due)>=2&&daysLeft(x.due)<=7],
+  ["Later",x=>!x.done&&daysLeft(x.due)>7],
+  ["No due date",x=>!x.done&&!x.due],
+  ["Finished",x=>x.done]];
+ const sorter=(a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||a.created-b.created;
+ let html="";
+ for(const[name,test,hint]of groups){
+  const g=shown.filter(test).sort(sorter);if(!g.length)continue;
+  html+=`<div class="group"><h3>${name} <small>${g.length}${hint?" · "+hint:""}</small></h3>`+g.map(card).join("")+`</div>`;
+ }
+ $("list").innerHTML=html||`<div class="empty card"><p class="big">Nothing here yet</p>
+  <p style="margin:0 0 12px">Paste your assignments above and they'll show up here, sorted by due date.</p>
+  <button class="ghost" id="demo">Try it with sample assignments</button></div>`;
+ $("clearDone").hidden=!items.some(x=>x.done);
+}
+function card(x){
+ const n=daysLeft(x.due),d=parse(x.due);
+ const cls=x.done?"done":n!==null&&n<0?"late":n!==null&&n<=2?"soon":"";
+ const dt=d?`<b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined,{month:"short"})} · ${d.toLocaleDateString(undefined,{weekday:"short"})}</span>`:`<b>—</b><span>no date</span>`;
+ return `<article class="item ${cls}" data-id="${esc(x.id)}"><div class="date">${dt}</div><div>
+  <p class="t">${esc(x.title)}</p>
+  <div class="meta">${x.course?`<span class="course">${esc(x.course)}</span>`:""}<span class="badge">${esc(x.type)}</span>
+  ${x.done?"<span>Done</span>":`<span class="when">${esc(whenText(n))}</span>`}${x.effort?`<span>~${esc(x.effort)} hr${x.effort==1?"":"s"}</span>`:""}</div>
+  ${x.what?`<p class="what">${esc(x.what)}</p>`:""}
+  <div class="acts"><button data-a="done">${x.done?"Undo":"Mark done"}</button><button class="ghost ask" data-a="ask">Ask tutor</button><button class="ghost" data-a="edit">Edit</button><button class="ghost" data-a="del">Delete</button></div>
+ </div></article>`;
+}
+
+/* ---------- events ---------- */
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){filter=b.dataset.c;render()}});
+$("list").addEventListener("click",e=>{
+ if(e.target.id==="demo")return addDemo();
+ const b=e.target.closest("button[data-a]");if(!b)return;
+ const it=items.find(x=>x.id===b.closest(".item").dataset.id);if(!it)return;
+ if(b.dataset.a==="done")put({...it,done:!it.done});
+ if(b.dataset.a==="del")del(it.id);
+ if(b.dataset.a==="edit")startEdit(it);
+ if(b.dataset.a==="ask"){openTutor();askTutor(`Help me get started on "${it.title}"${it.course?" for "+it.course:""}. What should I do first?`)}
+});
+$("clearDone").addEventListener("click",async()=>{for(const x of items.filter(x=>x.done))await del(x.id)});
+function startEdit(it){
+ editing=it.id;$("manual").open=true;
+ $("fTitle").value=it.title;$("fCourse").value=it.course;$("fDue").value=it.due;$("fType").value=it.type;$("fEffort").value=it.effort||"";$("fWhat").value=it.what;
+ $("fSave").textContent="Save changes";$("fCancel").hidden=false;$("fTitle").focus();$("manual").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetForm(){editing=null;$("form").reset();$("fSave").textContent="Add assignment";$("fCancel").hidden=true}
+$("fCancel").addEventListener("click",resetForm);
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const prev=items.find(x=>x.id===editing);
+ const it={id:editing||newId(),...clean({title:$("fTitle").value.trim(),course:$("fCourse").value.trim(),due:$("fDue").value,type:$("fType").value,
+  effort:$("fEffort").value,what:$("fWhat").value.trim(),done:prev?.done,created:prev?.created})};
+ put(it);resetForm();
+});
+async function addMany(list){for(const o of list)await put({id:newId(),...clean(o)})}
+function addDemo(){
+ const t=todayD(),at=n=>iso(new Date(t.getTime()+n*DAY));
+ addMany([
+  {title:"Enzyme lab report",course:"Biology",due:at(2),type:"Lab",effort:3,what:"Write up the catalase experiment: hypothesis, data table, graph of reaction rate vs. temperature, and a one-page conclusion."},
+  {title:"Read chapters 7–8 of The Great Gatsby",course:"English",due:at(1),type:"Reading",effort:1.5,what:"Read and annotate both chapters; be ready to discuss Gatsby's party and the car accident."},
+  {title:"Problem set 5",course:"Calculus",due:at(5),type:"Problem set",effort:2,what:"Odd problems 1–29 from section 3.4 on the chain rule. Show all work."},
+  {title:"Unit 4 test",course:"History",due:at(9),type:"Quiz/Test",effort:4,what:"Covers the Progressive Era through WWI. Review notes and the study guide's 20 key terms."},
+ ]);
+}
+
+/* ---------- Claude: sort a paste ---------- */
+$("sortBtn").addEventListener("click",async()=>{
+ const text=$("paste").value.trim();
+ if(!text){$("sortMsg").textContent="Paste something first.";return}
+ 
+ $("sortBtn").disabled=true;$("sortMsg").textContent="Reading your assignments…";$("sortMsg").className="note";
+ const t=todayD();
+ const prompt=`You help a student organize schoolwork. Today is ${t.toLocaleDateString("en-US",{weekday:"long"})}, ${iso(t)}.
+Pull every separate assignment, test, reading or project out of the text below. Resolve relative dates ("Friday", "next week", "12/8") to real dates on or after today.
+Return ONLY a JSON array. Each element: {"title": short name, "course": class/subject or "", "due": "YYYY-MM-DD" or "" if truly unknown,
+"type": one of ${JSON.stringify(TYPES)}, "what": one or two plain sentences saying what the student actually has to do, "effort": estimated hours as a number}.
+If there are no assignments, return [].
+
+TEXT:
+${text.slice(0,12000)}`;
+ try{
+  let out=await sample.json(prompt,{modelTier:"default"});
+  if(out&&!Array.isArray(out))out=out.assignments||out.items||[];
+  if(!Array.isArray(out)||!out.length){$("sortMsg").textContent="I couldn't find any assignments in that. Try adding a bit more detail.";}
+  else{await addMany(out.slice(0,60));$("paste").value="";$("sortMsg").textContent=`Added ${out.length} assignment${out.length>1?"s":""}.`;}
+ }catch(e){
+  $("sortMsg").className="err";
+  $("sortMsg").textContent=e&&e.code==="parse"?"Claude's answer couldn't be read. Try again.":errText(e);
+ }
+ $("sortBtn").disabled=false;
+});
+
+/* ---------- Claude: rundown ---------- */
+$("runBtn").addEventListener("click",async()=>{
+ const open=items.filter(x=>!x.done);
+ if(!open.length){$("runMsg").textContent="Add some assignments first.";return}
+ 
+ $("runBtn").disabled=true;$("runMsg").textContent="Thinking it over…";$("rundown").textContent="";
+ const t=todayD();
+ const data=open.map(x=>({title:x.title,course:x.course,due:x.due||"none",days_left:daysLeft(x.due),type:x.type,what:x.what,hours:x.effort}));
+ const prompt=`You're a friendly, practical study coach. Today is ${t.toLocaleDateString("en-US",{weekday:"long"})}, ${iso(t)}.
+Here are the student's unfinished assignments as JSON:
+${JSON.stringify(data)}
+
+Write a short rundown in plain text (no markdown symbols like ** or #). Use this shape:
+One sentence on how the week looks overall.
+Then "Do today:" and 1–3 lines starting with "• ".
+Then "Coming up:" and one line per remaining assignment starting with "• ", in due-date order, each saying what it is in a few words and a tip.
+Keep it under 170 words. Be encouraging but honest about anything overdue.`;
+ try{
+  const r=await sample(prompt,{modelTier:"default",onText:({text})=>{$("rundown").textContent=text}});
+  $("rundown").textContent=r.text;$("runMsg").textContent="Updated just now. Run it again any time your list changes.";
+ }catch(e){$("runMsg").textContent=errText(e);}
+ $("runBtn").disabled=false;
+});
+
+/* ---------- AI tutor (Claude Opus 5.5) ---------- */
+let chat=[],busy=false,ctl=null;
+const T=$("tutor");
+function openTutor(){T.classList.add("on");$("scrim").classList.add("on");T.setAttribute("aria-hidden","false");$("tutorTab").setAttribute("aria-expanded","true");renderSugg();setTimeout(()=>$("tin").focus(),300)}
+function closeTutor(){T.classList.remove("on");$("scrim").classList.remove("on");T.setAttribute("aria-hidden","true");$("tutorTab").setAttribute("aria-expanded","false")}
+$("tutorTab").addEventListener("click",openTutor);$("tclose").addEventListener("click",closeTutor);$("scrim").addEventListener("click",closeTutor);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&T.classList.contains("on"))closeTutor()});
+function renderSugg(){
+ const open=items.filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+ const s=open.length?[`Explain what "${open[0].title}" is asking`,`Quiz me for ${open.find(x=>x.type==="Quiz/Test")?.title||"my next test"}`,"Make me a study plan for tonight"]:["Explain photosynthesis simply","How do I write a thesis statement?","Quiz me on the chain rule"];
+ $("sugg").innerHTML=chat.length?"":s.map(t=>`<button type="button">${esc(t)}</button>`).join("");
+}
+$("sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)askTutor(b.textContent)});
+function bubble(cls,text){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$("msgs").appendChild(d);$("msgs").scrollTop=$("msgs").scrollHeight;return d}
+function tutorBrief(){
+ const t=todayD();
+ const list=items.filter(x=>!x.done).map(x=>({title:x.title,course:x.course,due:x.due||"none",days_left:daysLeft(x.due),type:x.type,what:x.what}));
+ return `You are a patient, encouraging AI tutor for a student. Today is ${t.toLocaleDateString("en-US",{weekday:"long"})}, ${iso(t)}.
+Their current unfinished assignments: ${JSON.stringify(list)}
+How to tutor: explain clearly at the student's level, go step by step, use short examples, and check understanding with a quick question. For graded work, help them understand and get unstuck (outlines, hints, worked examples of similar problems, feedback on their drafts) rather than writing the final answer for them to hand in. Keep replies short enough to read on a phone. Write plain text: no markdown symbols like **, # or tables; use simple line breaks and "• " bullets if needed.
+
+The student's first message follows.
+
+`;
+}
+async function askTutor(text){
+ text=text.trim();if(!text||busy)return;
+ 
+ busy=true;$("sugg").innerHTML="";bubble("u",text);chat.push({role:"user",content:text});
+ const out=bubble("a wait","Thinking…");
+ const input=chat.map((m,i)=>i===0?{role:"user",content:tutorBrief()+m.content}:m);
+ ctl=new AbortController();
+ try{
+  const r=await sample(input,{model:"claude-opus-5-5",modelTier:"complex",cache:false,signal:ctl.signal,
+   onText:({text})=>{out.classList.remove("wait");out.textContent=text;$("msgs").scrollTop=$("msgs").scrollHeight}});
+  out.classList.remove("wait");out.textContent=r.text||"(no answer)";chat.push({role:"assistant",content:r.text||""});
+  
+ }catch(e){
+  chat.pop();out.classList.add("wait");
+  out.textContent=errText(e);
+ }
+ busy=false;
+}
+$("tform").addEventListener("submit",e=>{e.preventDefault();const v=$("tin").value;$("tin").value="";$("tin").style.height="";askTutor(v)});
+$("tin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(max-width:600px)").matches){e.preventDefault();$("tform").requestSubmit()}});
+$("tin").addEventListener("input",e=>{e.target.style.height="";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
+
+/* ---------- standalone mode: Claude via the user's own API key ---------- */
+const KEY="assign-sorter-key";
+const getKey=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return ""}};
+const MODELS={complex:"claude-opus-5-5",default:"claude-sonnet-5-5"};
+async function apiCall(input,opts={}){
+ const key=getKey();
+ if(!key)throw{code:"no_key",text:"Add your Anthropic API key in AI settings (top of the page) to use this."};
+ const messages=typeof input==="string"?[{role:"user",content:input}]:input;
+ const model=opts.model||MODELS[opts.modelTier]||MODELS.default;
+ let res;
+ try{res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:opts.signal,
+  headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+  body:JSON.stringify({model,max_tokens:4000,messages,stream:true})})}catch(e){throw{code:"network",text:"Couldn't reach Claude. Check your internet connection."}}
+ if(!res.ok){let m="";try{m=(await res.json()).error?.message||""}catch(e){}
+  throw{code:res.status===429?"rate_limited":res.status===401?"bad_key":"api",text:res.status===401?"That API key didn't work. Check it in AI settings.":res.status===429?"Too many requests — wait a minute and try again.":"Claude returned an error"+(m?": "+m:".")}}
+ const rd=res.body.getReader(),dec=new TextDecoder();let buf="",text="";
+ for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+  let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+   if(!line.startsWith("data:"))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
+   if(ev.type==="content_block_delta"&&ev.delta?.type==="text_delta"){text+=ev.delta.text;opts.onText&&opts.onText({text,delta:ev.delta.text})}
+   if(ev.type==="error")throw{code:"api",text:"Claude returned an error: "+(ev.error?.message||"unknown")}}}
+ return{text,truncated:false,modelApplied:model};
+}
+apiCall.json=async(input,opts)=>{const r=await apiCall(input,opts);const m=r.text.match(/\[[\s\S]*\]|\{[\s\S]*\}/);if(!m)throw{code:"parse"};return JSON.parse(m[0])};
+const errText=e=>e&&e.text&&e.code!=="parse"?e.text:e&&e.code==="rate_limited"?"Too many requests — wait a minute and try again.":"Something went wrong. Try again.";
+function keyUI(){const k=getKey();$("keyMsg").textContent=k?"Key saved in this browser (ends in …"+k.slice(-4)+").":"No key saved — AI features are off.";$("aiSum").textContent=k?"AI settings · on":"AI settings · add a key to turn on AI";$("keyDel").hidden=!k}
+$("keySave").addEventListener("click",()=>{const v=$("keyIn").value.trim();if(!v){$("keyMsg").textContent="Paste a key first.";return}try{localStorage.setItem(KEY,v)}catch(e){}$("keyIn").value="";keyUI()});
+$("keyDel").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}keyUI()});
+keyUI();
+sample=apiCall;
+
+/* ---------- start ---------- */
+loadLocal();render();
+}
+</script>
+</body>
+</html>
