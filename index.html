@@ -102,13 +102,12 @@ section{padding:22px 0 0}
 .refsearch{margin:0 0 12px}
 .rsec{border-radius:20px;border:1px solid var(--line);overflow:hidden;margin-bottom:14px;background:#fff}
 .rsec h3{font-size:15px;font-weight:700;padding:12px 16px;background:var(--t);color:var(--k)}
-.rrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:6px 14px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
+.rrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px 14px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
 .rrow:first-of-type{border-top:0}
 .rt{font-weight:600;font-size:14.5px}
 .rf{font-size:17px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .rf sup,.rf sub{font-size:.68em}
-.rn{grid-column:1/3;font-size:13px;color:var(--mute);margin-top:-4px}
-.rrow button{min-height:32px;padding:0 11px;font-size:12.5px;background:#fff;color:var(--k);border-color:var(--m);grid-row:1;grid-column:3}
+.rn{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-4px}
 
 /* onboarding */
 #onboard{padding:8px 0 60px}
@@ -132,24 +131,6 @@ section{padding:22px 0 0}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .x{min-height:40px;width:40px;padding:0;font-size:20px;line-height:1;background:#fff;color:var(--ink);border-color:var(--soft)}
 
-/* tutor */
-#tutorTab{position:fixed;right:0;top:50%;z-index:30;transform:translateY(-50%);writing-mode:vertical-rl;padding:18px 11px;border-radius:16px 0 0 16px;background:linear-gradient(180deg,#c9bfff,#ffc3a3);color:#16161d;border:0;box-shadow:0 8px 26px rgba(90,72,196,.18);min-height:0}
-#tutor{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(450px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(22,22,29,.08);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
-#tutor.on{transform:none}
-.th{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#ece8ff,#ffe6d8 60%,#dcf6ea)}
-.th h2{font-size:20px}.th p{margin:0;font-size:13px;color:#4a4a58}
-#msgs{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:88%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
-.msg.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
-.msg.a{align-self:flex-start;background:#f4f2ff;border-bottom-left-radius:6px}
-.msg.a.wait{color:var(--mute)}
-.hello{color:var(--mute);font-size:15px}.hello b{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
-#sugg{display:flex;gap:8px;overflow-x:auto;padding:0 20px 10px}
-#sugg button{flex:none;min-height:34px;font-size:13px;font-weight:500;padding:0 12px;background:#fff;color:var(--ink);border-color:var(--soft)}
-#tform{display:flex;gap:8px;padding:12px 20px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-#tin{min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:11px 16px}
-#tform button{flex:none;width:44px;padding:0;font-size:18px}
-
 /* intro */
 #intro{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;pointer-events:none;animation:introOut .6s cubic-bezier(.7,0,.2,1) 1.45s forwards}
 .imark{display:flex;flex-direction:column;align-items:center;gap:18px}
@@ -162,15 +143,13 @@ section{padding:22px 0 0}
 @keyframes introOut{to{opacity:0;transform:scale(1.02);visibility:hidden}}
 .enter{animation:enter .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes enter{from{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){#intro{display:none}.enter,.item{animation:none}#tutor,#scrim,.sheet{transition:none}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}.enter,.item{animation:none}#scrim,.sheet{transition:none}}
 
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
  .grid{grid-template-columns:minmax(0,1fr)}
  .item{grid-template-columns:52px minmax(0,1fr);gap:11px}.date b{font-size:20px}
- .rrow{grid-template-columns:minmax(0,1fr) auto}.rt{grid-column:1}.rf{grid-column:1/-1}.rn{grid-column:1/-1}.rrow button{grid-column:2;grid-row:1}
- #tutor{width:100%;border-left:0}
- #tutorTab{writing-mode:horizontal-tb;top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:16px;transform:none;border-radius:999px;padding:0 20px;min-height:48px}
+ .rrow{grid-template-columns:minmax(0,1fr)}
  .stat{flex:1 1 40%}
 }
 
@@ -269,20 +248,12 @@ section{padding:22px 0 0}
 <!-- AI info sheet (GitHub / standalone only) -->
 <div class="sheet" id="aiSheet" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
  <div class="shead"><h2 id="aiTitle">AI: free ChatGPT</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
- <p>Sorting, the rundown, AI reference sheets and the tutor use <b>ChatGPT for free through Puter</b>. No API key needed.</p>
- <p class="note">The first time you use an AI feature, a Puter window pops up: sign in or make a free Puter account. Free accounts get a usage allowance; if it runs out, AI features pause until it refills. What you send (your assignments and questions) goes to Puter and OpenAI to get an answer.</p>
+ <p>Sorting your pasted assignments, the rundown and AI reference sheets use <b>ChatGPT for free through Puter</b>. No API key needed.</p>
+ <p class="note">The first time you use an AI feature, a Puter window pops up: sign in or make a free Puter account. Free accounts get a usage allowance; if it runs out, AI features pause until it refills. What you send (your assignments) goes to Puter and OpenAI to get an answer.</p>
  <div class="row"><button class="ghost" id="puterOut" type="button">Sign out of Puter</button></div>
  <p class="note" id="keyMsg"></p>
 </div>
 
-<!-- tutor -->
-<button id="tutorTab" aria-controls="tutor" aria-expanded="false">AI Tutor</button>
-<aside id="tutor" aria-label="AI tutor" aria-hidden="true">
- <div class="th"><div><h2>AI Tutor</h2><p id="tmodel">Claude Opus 5.5 · knows your classes and assignments</p></div><button class="x" id="tclose" aria-label="Close tutor">×</button></div>
- <div id="msgs"><div class="hello"><b>Stuck on something?</b>Ask me to explain a formula, walk through a problem step by step, quiz you before a test, or help plan an essay. Open a class tab first and I'll focus on that class.</div></div>
- <div id="sugg"></div>
- <form id="tform"><textarea id="tin" rows="1" placeholder="Ask your tutor…" aria-label="Message"></textarea><button type="submit" aria-label="Send">↑</button></form>
-</aside>
 
 <script>
 {
@@ -427,7 +398,7 @@ let pick=new Set();
 function showOnboard(){
  pick=new Set(state.classes);
  $("obTitle").textContent=state.classes.length?"Edit your classes":"Welcome! Which classes are you taking?";
- $("onboard").classList.remove("hide");$("app").classList.add("hide");$("editClasses").hidden=true;$("tutorTab").hidden=true;
+ $("onboard").classList.remove("hide");$("app").classList.add("hide");$("editClasses").hidden=true;
  renderOnboard();scrollTo(0,0);
 }
 function renderOnboard(){
@@ -449,7 +420,7 @@ $("obDone").addEventListener("click",()=>{
  state.classes=order.filter(id=>pick.has(id));
  state.custom=state.custom.filter(c=>pick.has(c.id)||items.some(i=>i.course===c.n));
  saveState();
- $("onboard").classList.add("hide");$("app").classList.remove("hide");$("editClasses").hidden=false;$("tutorTab").hidden=false;
+ $("onboard").classList.add("hide");$("app").classList.remove("hide");$("editClasses").hidden=false;
  if(view!=="home"&&!byId(view))location.hash="home";
  route();
 });
@@ -500,7 +471,7 @@ function card(x){
   <div class="meta">${x.course?`<span class="cname">${esc(x.course)}</span>`:""}<span class="pill">${esc(x.type)}</span>
   ${x.done?"<span>Done</span>":`<span class="when">${esc(whenText(n))}</span>`}${x.effort?`<span>~${esc(x.effort)} hr${x.effort==1?"":"s"}</span>`:""}</div>
   ${x.what?`<p class="what">${esc(x.what)}</p>`:""}
-  <div class="acts"><button data-a="done">${x.done?"Undo":"Mark done"}</button><button class="ghost" data-a="ask">Ask tutor</button><button class="ghost" data-a="edit">Edit</button><button class="ghost" data-a="del">Delete</button></div>
+  <div class="acts"><button data-a="done">${x.done?"Undo":"Mark done"}</button><button class="ghost" data-a="edit">Edit</button><button class="ghost" data-a="del">Delete</button></div>
  </div></article>`;
 }
 function renderHome(){
@@ -513,11 +484,11 @@ function renderClass(c){
  const nx=open.filter(x=>x.due&&daysLeft(x.due)>=0).sort(sorter)[0];
  $("classView").setAttribute("style",vars(c.p));
  $("chead").innerHTML=`<div><h2>${esc(c.n)}</h2><p>${open.length?`${open.length} to do${nx?` · next: ${esc(nx.title)} (${esc(whenText(daysLeft(nx.due)).toLowerCase())})`:""}`:"All caught up"}</p></div>
-  <div class="row"><button data-add="${esc(c.n)}">Add assignment</button><button class="ghost" id="askClass">Ask tutor about ${esc(c.n)}</button></div>`;
+  <div class="row"><button data-add="${esc(c.n)}">Add assignment</button></div>`;
  const q=$("refq").value.trim().toLowerCase();
  const secs=c.custom?c.ref.map(s=>({h:s.h,rows:s.items.map(x=>({t:esc(x.t),f:esc(x.f),n:esc(x.n)}))})):c.ref.map(([h,rows])=>({h,rows:rows.map(([t,f,n])=>({t,f,n:n||""}))}));
  let html=secs.map(s=>{const rows=s.rows.filter(r=>!q||plain(r.t+" "+r.f+" "+r.n).toLowerCase().includes(q)||s.h.toLowerCase().includes(q));
-  return rows.length?`<div class="rsec"><h3>${c.custom?esc(s.h):s.h}</h3>${rows.map(r=>`<div class="rrow"><div class="rt">${r.t}</div><div class="rf">${r.f}</div><button data-explain>Explain</button>${r.n?`<div class="rn">${r.n}</div>`:""}</div>`).join("")}</div>`:""}).join("");
+  return rows.length?`<div class="rsec"><h3>${c.custom?esc(s.h):s.h}</h3>${rows.map(r=>`<div class="rrow"><div class="rt">${r.t}</div><div class="rf">${r.f}</div>${r.n?`<div class="rn">${r.n}</div>`:""}</div>`).join("")}</div>`:""}).join("");
  if(!secs.length)html=`<div class="empty"><p class="big">No reference sheet yet</p><p style="margin:0 0 12px">Claude can make a cheat sheet of key formulas, terms and facts for ${esc(c.n)}.</p><button id="genRef">Make one with AI</button><p class="note" id="genMsg"></p></div>`;
  else if(!html)html=`<p class="note">Nothing matches “${esc(q)}”.</p>`;
  if(c.custom&&secs.length)html+=`<div class="row"><button class="ghost" id="genRef">Remake with AI</button><span class="note" id="genMsg"></span></div>`;
@@ -529,18 +500,14 @@ function renderClass(c){
 document.addEventListener("click",e=>{
  const add=e.target.closest("[data-add]");if(add){openSheet(null,add.dataset.add);return}
  if(e.target.id==="demo")return addDemo();
- if(e.target.id==="askClass"){const c=byId(view);openTutor();askTutor(`I'm working on ${c.n}. What are the most important ideas I should make sure I understand right now?`);return}
  if(e.target.id==="genRef")return genRef(byId(view));
- if(e.target.closest("[data-close]")||e.target.id==="scrim"){closeSheets();closeTutor();return}
- const ex=e.target.closest("[data-explain]");
- if(ex){const r=ex.closest(".rrow"),c=byId(view);openTutor();askTutor(`Explain "${r.querySelector(".rt").textContent}" (${r.querySelector(".rf").textContent}) for ${c.n}, with one quick worked example.`);return}
+ if(e.target.closest("[data-close]")||e.target.id==="scrim"){closeSheets();return}
  const b=e.target.closest(".item button[data-a]");if(!b)return;
  const it=items.find(x=>x.id===b.closest(".item").dataset.id);if(!it)return;
  const a=b.dataset.a;
  if(a==="done")put({...it,done:!it.done});
  if(a==="del")del(it.id);
  if(a==="edit")openSheet(it);
- if(a==="ask"){openTutor();askTutor(`Help me get started on "${it.title}"${it.course?" for "+it.course:""}. What should I do first?`)}
 });
 $("refq").addEventListener("input",()=>renderClass(byId(view)));
 $("clearDone").addEventListener("click",async()=>{for(const x of items.filter(x=>x.done))await del(x.id)});
@@ -553,8 +520,8 @@ function openSheet(it,course){
  $("fCourse").value=v;
  $("sheet").classList.add("on");$("scrim").classList.add("on");setTimeout(()=>$("fTitle").focus(),250);
 }
-function closeSheets(){document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"));if(!$("tutor").classList.contains("on"))$("scrim").classList.remove("on")}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheets();closeTutor()}});
+function closeSheets(){document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"));$("scrim").classList.remove("on")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheets()});
 $("form").addEventListener("submit",e=>{
  e.preventDefault();const prev=items.find(x=>x.id===editing);
  put({id:editing||newId(),...cleanItem({title:$("fTitle").value.trim(),course:$("fCourse").value,due:$("fDue").value,type:$("fType").value,effort:$("fEffort").value,what:$("fWhat").value.trim(),done:prev&&prev.done,created:prev&&prev.created})});
@@ -580,8 +547,7 @@ function loadPuter(){
   sc.onload=()=>window.puter&&window.puter.ai?ok(window.puter):no();sc.onerror=()=>{puterP=null;no()};document.head.appendChild(sc)});
  return puterP.catch(()=>{puterP=null;throw{code:"network",text:"Couldn't load the free ChatGPT service. Check your internet connection — some school networks block it."}});
 }
-const flat=input=>typeof input==="string"?input:input.length===1?input[0].content:
- input.map((m,i)=>(i===0?"":m.role==="user"?"Student: ":"Tutor: ")+m.content).join("\n\n")+"\n\nReply as the tutor to the student's last message.";
+const flat=input=>typeof input==="string"?input:input.map(m=>m.content).join("\n\n");
 async function gptCall(input,opts={}){
  const p=await loadPuter();let text="",res;
  try{res=await p.ai.chat(flat(input),{model:GPT_MODEL,stream:true})}
@@ -648,61 +614,21 @@ Be accurate; include only standard, well-established content.`;
  }catch(e){const m=$("genMsg");if(m)m.textContent=errText(e);const b2=$("genRef");if(b2)b2.disabled=false}
 }
 
-/* ================= tutor ================= */
-let chat=[],busy=false;const T=$("tutor");
-function openTutor(){closeSheets();T.classList.add("on");$("scrim").classList.add("on");T.setAttribute("aria-hidden","false");$("tutorTab").setAttribute("aria-expanded","true");renderSugg();setTimeout(()=>$("tin").focus(),300)}
-function closeTutor(){if(!T.classList.contains("on"))return;T.classList.remove("on");$("scrim").classList.remove("on");T.setAttribute("aria-hidden","true");$("tutorTab").setAttribute("aria-expanded","false")}
-$("tutorTab").addEventListener("click",openTutor);$("tclose").addEventListener("click",closeTutor);
-function renderSugg(){
- if(chat.length){$("sugg").innerHTML="";return}
- const c=view!=="home"&&byId(view);
- const open=items.filter(x=>!x.done).sort(sorter);
- const s=c?[`Quiz me on ${c.n}`,`What's hardest in ${c.n}?`,`Make me ${c.n} flashcards`]:open.length?[`Explain what "${open[0].title}" is asking`,"Make me a study plan for tonight","Quiz me for my next test"]:["How do I write a thesis statement?","Explain the chain rule simply","Quiz me on the cell"];
- $("sugg").innerHTML=s.map(t=>`<button type="button">${esc(t)}</button>`).join("");
-}
-$("sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)askTutor(b.textContent)});
-function bubble(cls,text){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$("msgs").appendChild(d);$("msgs").scrollTop=$("msgs").scrollHeight;return d}
-function brief(){
- const c=view!=="home"&&byId(view);
- const list=items.filter(x=>!x.done).map(x=>({title:x.title,course:x.course,due:x.due||"none",days_left:daysLeft(x.due),type:x.type,what:x.what}));
- return`You are a patient, encouraging AI tutor for a student. ${dayLine()}
-Their classes: ${JSON.stringify(classes().map(c=>c.n))}.${c?` They are currently on their ${c.n} page, so assume questions are about ${c.n} unless they say otherwise.`:""}
-Their unfinished assignments: ${JSON.stringify(list)}
-How to tutor: explain clearly at a high-school level, step by step, with short examples, and check understanding with a quick question. For graded work, help them understand and get unstuck (outlines, hints, worked examples of similar problems, feedback on drafts) rather than writing the final answer to hand in. Keep replies short enough to read on a phone. Plain text only: no markdown symbols like **, # or tables; write math with Unicode (x², √, π); use "• " bullets if needed.
-
-The student's first message follows.
-
-`;
-}
-async function askTutor(text){
- text=text.trim();if(!text||busy)return;busy=true;$("sugg").innerHTML="";
- bubble("u",text);chat.push({role:"user",content:text});const out=bubble("a wait","Thinking…");
- const input=chat.map((m,i)=>i===0?{role:"user",content:brief()+m.content}:m);
- try{const r=await ask(input,{model:"claude-opus-5-5",modelTier:"complex",cache:false,onText:({text})=>{out.classList.remove("wait");out.textContent=text;$("msgs").scrollTop=$("msgs").scrollHeight}});
-  out.classList.remove("wait");out.textContent=r.text||"(no answer)";chat.push({role:"assistant",content:r.text||""});
-  if(r.modelApplied&&!/opus-5-5/.test(String(r.modelApplied)))$("tmodel").textContent="Running on "+String(r.modelApplied)+" (Opus 5.5 unavailable right now)";
- }catch(e){chat.pop();out.classList.add("wait");out.textContent=errText(e)}
- busy=false;
-}
-$("tform").addEventListener("submit",e=>{e.preventDefault();const v=$("tin").value;$("tin").value="";$("tin").style.height="";askTutor(v)});
-$("tin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(max-width:600px)").matches){e.preventDefault();$("tform").requestSubmit()}});
-$("tin").addEventListener("input",e=>{e.target.style.height="";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
-
 /* ================= AI settings (standalone) ================= */
-function keyUI(){$("aiBtn").textContent="AI: ChatGPT";$("tmodel").textContent="ChatGPT (free via Puter) · knows your classes and assignments"}
-$("aiBtn").addEventListener("click",()=>{closeTutor();$("aiSheet").classList.add("on");$("scrim").classList.add("on")});
+function keyUI(){$("aiBtn").textContent="AI: ChatGPT"}
+$("aiBtn").addEventListener("click",()=>{$("aiSheet").classList.add("on");$("scrim").classList.add("on")});
 $("puterOut").addEventListener("click",async()=>{try{const p=await loadPuter();await p.auth.signOut();$("keyMsg").textContent="Signed out. You'll be asked to sign in next time you use AI."}catch(e){$("keyMsg").textContent="You're not signed in."}});
 
 /* ================= start ================= */
 function boot(){
  if(booted)return;booted=true;
  if(!state.classes.length){showOnboard();return}
- $("app").classList.remove("hide");$("editClasses").hidden=false;$("tutorTab").hidden=false;route();
+ $("app").classList.remove("hide");$("editClasses").hidden=false;route();
 }
 function startLocal(){
  store.local=true;items=(lsGet(LSI,[])||[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),...cleanItem(x)}));state=cleanState(lsGet(LSC,{}));
 }
-$("tutorTab").hidden=true;
+
 const hasClaude=()=>!!(window.claude&&typeof window.claude.use==="function");
 function standalone(){startLocal();sample=apiCall;$("aiBtn").hidden=false;keyUI();boot()}
 let tries=0;
