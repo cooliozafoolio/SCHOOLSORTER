@@ -1,19 +1,22 @@
 # School Sorter
 
-A pastel, single-page planner for school assignments. On first launch you pick your classes, and each class gets its own tab with a reference sheet (formulas, key facts, dates, verb charts) and its own assignment list. Paste in a Google Classroom to-do list, a syllabus, or your own notes. It sorts everything by due date, explains what each assignment asks you to do, and gives you a rundown of what to tackle first.
+A pastel, single-page school organizer with assignments, a calendar, a weekly planner, grades with GPA, and flashcards. On first launch you pick your classes, and each class gets its own tab with a reference sheet (formulas, vocabulary, key facts) plus its own assignments, flashcards and grade. Paste in a Google Classroom to-do list, a syllabus, or your own notes. It sorts everything by due date, explains what each assignment asks you to do, and gives you a rundown of what to tackle first.
 
 Everything is in one file: `index.html`. No build step and no installs.
 
 ## Features
 
-- **Class picker on first launch:** 18 built-in classes (Algebra 1 & 2, Geometry, Precalculus, Calculus, Statistics, Biology, Chemistry, Physics, Earth Science, English, U.S. & World History, Government, Economics, Spanish, French, Computer Science, Psychology) plus your own custom classes
-- **A tab for each class:** a searchable reference sheet plus that class's assignments
-- **AI reference sheets** for custom classes
-- **Sorted by due date:** Overdue, Today & tomorrow, This week, Later, No due date, Finished
-- **Paste to sort (AI):** Claude pulls the assignments, due dates, classes and a plain-English summary out of whatever you paste
-- **Rundown (AI):** a short plan for today and the week
-- **Without AI:** add, edit, mark done, delete and filter by class all work with no key
-- Your classes and assignments are saved in your browser (localStorage)
+- **Class picker on first launch:** 22 built-in classes, from Algebra through Calculus and Statistics, Biology, Chemistry, Physics, Earth & Environmental Science, Anatomy, English, U.S. & World History, Government, Economics, Spanish, French, Computer Science, Psychology, Health and Art, plus your own custom classes
+- **A tab for each class:** a searchable reference sheet of formulas, vocabulary and key facts, that class's assignments and flashcards, and its current grade
+- **Assignments:** paste a Google Classroom to-do list, a syllabus or notes and AI sorts it by due date and class. Also includes an AI rundown of what to do first
+- **Calendar:** month view of due dates and your own events (tests, games, practices). Import any `.ics` calendar file
+- **Planner:** a weekly view that fills in due dates and events automatically, plus your own daily to-dos
+- **Grades:** paste your grades page from eSchoolPLUS / Home Access Center, PowerSchool, Infinite Campus, Skyward, Aeries, Canvas, Schoology and others, and AI imports each class average. Includes weighted and unweighted GPA and a "what do I need on the final?" calculator
+- **Flashcards:** import Quizlet sets (Quizlet → ⋯ → Export → copy, then paste), make cards from notes with AI, or turn any class's reference sheet into a deck. Study mode has flip cards, shuffle, and Got it / Still learning
+- **Without AI:** everything except paste-sorting, grade import, the rundown and AI-made cards and sheets works with no account
+- Everything is saved in your browser (localStorage)
+
+**Why copy-paste instead of logging in?** Quizlet and school grade sites like eSchool don't offer a way for other apps to sign in and read your data. Copy-paste works with all of them and keeps your password out of this app.
 
 ## Open it on a Chromebook
 
@@ -30,13 +33,13 @@ Download `index.html` to your Chromebook's Files app and double-click it. It ope
 
 ## AI features: free ChatGPT, no key
 
-AI sorting of pasted assignments (including from Google Classroom), the rundown and AI reference sheets use **ChatGPT for free through [Puter.js](https://docs.puter.com)**. You don't need an API key.
+AI sorting of pasted assignments (including from Google Classroom), grade import, the rundown, AI flashcards and AI reference sheets use **ChatGPT for free through [Puter.js](https://docs.puter.com)**. You don't need an API key.
 
 1. Paste your assignments and press **Sort it for me**.
 2. The first time, a Puter window pops up. Sign in, or create a free Puter account.
 3. That's it. Free accounts include a usage allowance, so AI features pause if it runs out.
 
-What you send to the AI (the assignment text you paste) goes to Puter and OpenAI to generate answers. Tap **AI: ChatGPT** at the top right to sign out of Puter.
+What you send to the AI (the assignment, grade or notes text you paste) goes to Puter and OpenAI to generate answers. Tap **AI: ChatGPT** at the top right to sign out of Puter.
 
 The model is set by `GPT_MODEL` in `index.html`.
 
