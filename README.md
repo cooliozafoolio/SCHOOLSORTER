@@ -13,6 +13,7 @@ Everything is in one file: `index.html`. No build step and no installs.
 - **Planner:** a weekly view that fills in due dates and events automatically, plus your own daily to-dos
 - **Grades:** paste your grades page from eSchoolPLUS / Home Access Center, PowerSchool, Infinite Campus, Skyward, Aeries, Canvas, Schoology and others, and AI imports each class average. Includes weighted and unweighted GPA and a "what do I need on the final?" calculator
 - **Flashcards:** import Quizlet sets (Quizlet → ⋯ → Export → copy, then paste), make cards from notes with AI, or turn any class's reference sheet into a deck. Study mode has flip cards, shuffle, and Got it / Still learning
+- **Settings & themes:** six built-in themes (Pastel, Christmas with falling snow, Midnight, Ocean, Bubblegum and Sunset). A **pastel color wheel** and a **full color wheel** recolor any part of the app: page background, cards, tab bar, main and other buttons, button text, highlights, page text, header glows and each class's color. You can also change fonts, corner roundness and effects (opening animation, cursor motion, snow, header glow), save your own themes, and share or import themes as a code or `.json` file
 - **Without AI:** everything except paste-sorting, grade import, the rundown and AI-made cards and sheets works with no account
 - Everything is saved in your browser (localStorage)
 
