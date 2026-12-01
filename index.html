@@ -264,6 +264,21 @@ button.sm{min-height:36px;padding:0 13px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.flip .inner,#study{transition:none}}
 
 
+
+/* ---- sign in ---- */
+body.authing .top,body.authing #glow{display:none}
+#auth{min-height:100vh;display:grid;place-items:center;padding:28px 16px}
+.authbox{width:min(430px,100%);padding:32px 28px;text-align:left;animation:enter .6s cubic-bezier(.2,.8,.2,1) both}
+.adots{display:flex;gap:8px;margin-bottom:18px}
+.adots i{width:16px;height:16px;border-radius:50%}
+.adots i:nth-child(1){background:#c9bfff}.adots i:nth-child(2){background:#ffc3a3}.adots i:nth-child(3){background:#a5e6c8}.adots i:nth-child(4){background:#aed0ff}
+.atitle{font-size:clamp(28px,6vw,36px)}
+.aseg{display:flex;margin-bottom:16px}.aseg .segb{flex:1;text-align:center;padding:10px 12px;font-size:15px}
+.aform{display:flex;flex-direction:column;gap:12px}
+.aform button[type=submit]{min-height:50px;font-size:16px;margin-top:4px}
+.amsg{margin:0;min-height:1.2em;font-size:14px;font-weight:600;color:#b23462}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#delAcct[data-sure="1"]{color:#b23462;border-color:#ffb5cd}
 /* ---- settings ---- */
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
@@ -331,6 +346,24 @@ input[type=range]{padding:0;border:0;background:transparent}
   <div class="hbtns"><button class="ghost" data-act="goSettings">Settings</button><button class="ghost" id="editClasses" hidden>My classes</button><button class="ghost" id="aiBtn" hidden>AI settings</button></div>
  </div>
 </header>
+
+<!-- sign up / sign in -->
+<main id="auth" class="hide">
+ <div class="authbox card">
+  <div class="adots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <h1 class="atitle">Welcome to School Sorter</h1>
+  <p class="note" id="authSub" style="margin:6px 0 18px"></p>
+  <div class="seg aseg" role="group" aria-label="Sign up or sign in"><button type="button" class="segb on" data-act="authMode" data-m="signup">Sign up</button><button type="button" class="segb" data-act="authMode" data-m="signin">Sign in</button></div>
+  <form id="authForm" class="aform">
+   <div><label for="aName">Name</label><input id="aName" autocomplete="username" maxlength="40" required></div>
+   <div><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="new-password" required></div>
+   <button type="submit" id="authGo">Sign up</button>
+   <p class="amsg" id="authMsg" role="alert"></p>
+  </form>
+  <div id="authUsers"></div>
+  <p class="note" id="authNote" style="margin:16px 0 0;font-size:13px"></p>
+ </div>
+</main>
 
 <!-- onboarding -->
 <main id="onboard" class="hide">
@@ -456,6 +489,8 @@ input[type=range]{padding:0;border:0;background:transparent}
 
   <div id="settingsView" class="hide">
    <section><div class="vhead"><div><h2 class="vt">Settings</h2><p class="note" style="margin:4px 0 0">Make School Sorter yours. Pick a theme, recolor any part with the color wheels, and change fonts and effects. Changes save as you go.</p></div><button class="ghost" data-act="thReset">Reset to default</button></div></section>
+   <section><div class="card acct"><div><h2>Account</h2><p class="note" style="margin:4px 0 0">Signed in as <b id="acctName"></b>. You'll stay signed in on this device until you sign out.</p></div>
+    <div class="row" style="margin:0"><button type="button" class="ghost" data-act="signOut">Sign out</button><button type="button" class="ghost" data-act="delAcct" id="delAcct">Delete account</button></div></div></section>
    <section><h2>Themes</h2><div class="themes" id="thPresets"></div>
     <h2 style="margin-top:22px;font-size:17px">My themes</h2><div class="themes" id="thMine"></div>
     <div class="row"><input id="thName" placeholder="Name this theme" maxlength="40" style="flex:1 1 220px"><button type="button" data-act="thSave">Save current theme</button></div></section>
@@ -711,7 +746,7 @@ const VIEWS={home:"Assignments",calendar:"Calendar",planner:"Planner",grades:"Gr
 const EVTYPES=["Test","Quiz","Event","Game","Practice","Club","Appointment","Other"];
 const LEVELS=["Regular","Honors","AP"];
 
-let state={classes:[],custom:[],theme:null,themes:[]},view="home",editing=null,booted=false,sample=null;
+let state={classes:[],custom:[],theme:null,themes:[],account:null},view="home",editing=null,booted=false,sample=null;
 const data={items:[],events:[],grades:[],decks:[],tasks:[]};
 const store={prof:null,cols:{},local:true};
 
@@ -741,23 +776,24 @@ function cleanState(d){
  const custom=(Array.isArray(d&&d.custom)?d.custom:[]).slice(0,30).filter(c=>c&&/^x-[a-z0-9]{1,20}$/.test(c.id)).map(c=>({id:c.id,n:S(c.n||"Class",60),g:"Electives",p:Number(c.p)|0,ref:cleanRef(c.ref),custom:true}));
  const ok=new Set([...CAT.map(c=>c.id),...custom.map(c=>c.id)]);
  return{classes:(Array.isArray(d&&d.classes)?d.classes:[]).filter(id=>typeof id==="string"&&ok.has(id)).slice(0,40),custom,
+  account:d&&d.account&&typeof d.account.hash==="string"&&typeof d.account.salt==="string"?{name:S(d.account.name,40),salt:S(d.account.salt,64),hash:S(d.account.hash,140)}:null,
   theme:d&&d.theme?cleanTheme(d.theme):null,themes:(Array.isArray(d&&d.themes)?d.themes:[]).slice(0,20).map(cleanTheme)};
 }
 const LS={items:"assign-sorter-v1",events:"ss-events",grades:"ss-grades",decks:"ss-decks",tasks:"ss-tasks"},LSC="school-sorter-classes";
 function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("This browser is out of storage space.")}}
 async function saveState(){
- if(store.prof){try{await store.prof.set({classes:state.classes,custom:state.custom,theme:state.theme||null,themes:state.themes||[]})}catch(e){toast("Couldn't save your classes — try again.")}}
- else lsSet(LSC,state);
+ if(store.prof){try{await store.prof.set({classes:state.classes,custom:state.custom,theme:state.theme||null,themes:state.themes||[],account:state.account||null})}catch(e){toast("Couldn't save your classes — try again.")}}
+ else lsSet(uk(LSC),state);
 }
 async function save(kind,obj,quiet){
  const arr=data[kind],i=arr.findIndex(x=>x.id===obj.id);if(i<0)arr.push(obj);else arr[i]=obj;if(!quiet)refresh();
  if(store.cols[kind]){try{const{id,...b}=obj;await store.cols[kind].doc(id).set(b)}catch(e){toast(e&&e.code==="quota_exceeded"?"Storage is full — delete some old items.":"Couldn't save that change — try again.")}}
- else lsSet(LS[kind],arr);
+ else lsSet(uk(LS[kind]),arr);
 }
 async function remove(kind,id){
  data[kind]=data[kind].filter(x=>x.id!==id);refresh();
- if(store.cols[kind]){try{await store.cols[kind].doc(id).delete()}catch(e){toast("Couldn't delete — try again.")}}else lsSet(LS[kind],data[kind]);
+ if(store.cols[kind]){try{await store.cols[kind].doc(id).delete()}catch(e){toast("Couldn't delete — try again.")}}else lsSet(uk(LS[kind]),data[kind]);
 }
 async function addMany(kind,list){for(const o of list)await save(kind,{id:newId(),...CLEAN[kind](o)},true);refresh()}
 let toastT;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3200)}
@@ -1233,6 +1269,72 @@ Be accurate; include only standard, well-established content.`;
 $("aiBtn").addEventListener("click",()=>{$("aiSheet").classList.add("on");$("scrim").classList.add("on")});
 $("puterOut").addEventListener("click",async()=>{try{const p=await loadPuter();await p.auth.signOut();$("keyMsg").textContent="Signed out. You'll be asked to sign in next time you use AI."}catch(e){$("keyMsg").textContent="You're not signed in."}});
 
+/* ================= accounts ================= */
+const hasClaude=()=>!!(window.claude&&typeof window.claude.use==="function");
+const SESSION="ss-session",SESSION_C="ss-session-claude",USERS="ss-users";
+let user=null,gated=false,authMode="signup";
+const normName=n=>String(n||"").trim().replace(/\s+/g," ").slice(0,40);
+const ukey=n=>"u:"+n.toLowerCase()+":";
+function uk(k){return store.local&&user?ukey(user)+k:k}
+function earlyThemeKey(){const ss=lsGet(SESSION,null);return ss&&ss.name&&!hasClaude()?ukey(ss.name)+"ss-theme":"ss-theme"}
+async function hashPw(pw,salt){
+ try{const enc=new TextEncoder(),key=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:120000,hash:"SHA-256"},key,256);
+  return"p2:"+[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+ catch(e){let h=2166136261>>>0;const t=salt+":"+pw;for(let r=0;r<3000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}return"f1:"+h.toString(16)}
+}
+const newSalt=()=>{try{return[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)}};
+function migrateLegacy(name){const p=ukey(name);
+ for(const k of[...Object.values(LS),LSC,"ss-theme"]){try{const v=localStorage.getItem(k);if(v!==null&&localStorage.getItem(p+k)===null)localStorage.setItem(p+k,v)}catch(e){}}}
+function authMsg(t){$("authMsg").textContent=t}
+function setAuthMode(m){authMode=m;
+ document.querySelectorAll(".aseg .segb").forEach(b=>{b.classList.toggle("on",b.dataset.m===m);b.setAttribute("aria-pressed",b.dataset.m===m)});
+ $("authGo").textContent=m==="signup"?"Sign up":"Sign in";$("aPw").autocomplete=m==="signup"?"new-password":"current-password";
+ $("authSub").textContent=m==="signup"?"Create your account with just a name and a password.":"Welcome back! Sign in with your name and password.";authMsg("")}
+function showAuth(){
+ document.body.classList.add("authing");$("auth").classList.remove("hide");$("app").classList.add("hide");$("onboard").classList.add("hide");$("editClasses").hidden=true;
+ const names=store.local?Object.values(lsGet(USERS,{})).map(u=>u.name):[];
+ $("authUsers").innerHTML=names.length?`<p class="note" style="margin:16px 0 6px">Accounts on this device</p><div class="row" style="margin:0">${names.map(n=>`<button type="button" class="ghost sm" data-act="authPick" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:"";
+ $("authNote").textContent=store.local?"Your account and everything you add are saved in this browser on this device.":"Your account is saved with your Claude data, so you can sign in on any device where you use Claude.";
+ setAuthMode(store.local?(names.length?"signin":"signup"):(state.account?"signin":"signup"));
+ setTimeout(()=>$("aName").focus(),300);
+}
+function greet(back){$("hello").textContent=`Welcome${back?" back":""}, ${user}`;document.title=`${user} · School Sorter`;$("acctName").textContent=user}
+function gate(back){if(gated)return;if(!user){showAuth();return}gated=true;document.body.classList.remove("authing");$("auth").classList.add("hide");greet(back);boot()}
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();const name=normName($("aName").value),pw=$("aPw").value;
+ if(!name){authMsg("Type your name.");return}if(pw.length<4){authMsg("Use at least 4 characters for your password.");return}
+ $("authGo").disabled=true;
+ try{
+  if(store.local){
+   const users=lsGet(USERS,{}),k=name.toLowerCase(),ex=users[k];
+   if(authMode==="signup"){
+    if(ex){authMsg("That name already has an account here. Sign in instead, or pick another name.");return}
+    const salt=newSalt(),first=!Object.keys(users).length;users[k]={name,salt,hash:await hashPw(pw,salt),created:Date.now()};lsSet(USERS,users);
+    if(first)migrateLegacy(name);
+   }else if(!ex||await hashPw(pw,ex.salt)!==ex.hash){authMsg("That name and password don't match.");return}
+   user=users[k].name;lsSet(SESSION,{name:user});startLocal();
+  }else{
+   if(authMode==="signup"){
+    if(state.account){authMsg("You already made an account. Sign in instead.");setAuthMode("signin");return}
+    const salt=newSalt();state.account={name,salt,hash:await hashPw(pw,salt)};await saveState();
+   }else{const a=state.account;if(!a||a.name.toLowerCase()!==name.toLowerCase()||await hashPw(pw,a.salt)!==a.hash){authMsg("That name and password don't match.");return}}
+   user=state.account.name;lsSet(SESSION_C,{name:user});
+  }
+  $("aPw").value="";gate(authMode==="signin");
+ }finally{$("authGo").disabled=false}
+});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act;
+ if(a==="authMode")setAuthMode(el.dataset.m);
+ if(a==="authPick"){$("aName").value=el.dataset.n;setAuthMode("signin");$("aPw").focus()}
+ if(a==="signOut"){try{localStorage.removeItem(store.local?SESSION:SESSION_C)}catch(err){}location.reload()}
+ if(a==="delAcct"){
+  if(el.dataset.sure!=="1"){el.dataset.sure="1";el.textContent="Tap again to delete everything";return}
+  if(store.local&&user){const users=lsGet(USERS,{});delete users[user.toLowerCase()];lsSet(USERS,users);const p=ukey(user);
+   try{Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k));localStorage.removeItem(SESSION)}catch(err){}}
+  location.reload()}
+});
+
 /* ================= themes & customization ================= */
 const FONTS=["Plus Jakarta Sans","Nunito","Poppins","DM Sans","Quicksand","Fredoka","Lexend","Comic Neue","Merriweather","Mountains of Christmas"];
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -1261,7 +1363,7 @@ function cleanTheme(o){
   radius:clamp(num(o.radius)??22,0,36),btnRadius:clamp(num(o.btnRadius)??30,0,30),
   fx:{intro:fx.intro!==false,cursor:fx.cursor!==false,snow:!!fx.snow,blobs:fx.blobs!==false}};
 }
-let theme=cleanTheme(lsGet("ss-theme",null)||BASE);
+let theme=cleanTheme(lsGet(earlyThemeKey(),null)||BASE);
 /* color math */
 const h2r=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const r2h=(r,g,b)=>"#"+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
@@ -1338,7 +1440,7 @@ function snow(on){
 }
 /* persist */
 let thT;
-function persistTheme(){lastThemeEdit=Date.now();lsSet("ss-theme",theme);state.theme=theme;clearTimeout(thT);thT=setTimeout(saveState,600)}
+function persistTheme(){lastThemeEdit=Date.now();lsSet(uk("ss-theme"),theme);state.theme=theme;clearTimeout(thT);thT=setTimeout(saveState,600)}
 function setTheme(t,msg){theme=cleanTheme(t);applyTheme();persistTheme();if(msg)toast(msg)}
 
 /* ---------- settings page ---------- */
@@ -1400,7 +1502,7 @@ function colorAt(x,y){const cv=$("wheel"),R=cv.width/2,dx=x-R,dy=y-R,q=Math.min(
 function syncWheel(force){
  if(view!=="settings")return;
  $("lightWrap").classList.toggle("hide",wmode==="pastel");
- document.querySelectorAll(".segb").forEach(b=>b.classList.toggle("on",b.dataset.m===wmode));
+ document.querySelectorAll(".wheelcard .segb").forEach(b=>b.classList.toggle("on",b.dataset.m===wmode));
  const cur=tGet(tgt);
  if(force||wheelM!==wmode||(wmode==="full"&&wheelL!==+$("light").value))drawWheel();
  $("curSw").style.background=cur;if(document.activeElement!==$("hexIn"))$("hexIn").value=cur;
@@ -1435,7 +1537,7 @@ document.addEventListener("click",e=>{
  const A={
   goSettings:()=>{location.hash="settings"},
   thApply:()=>{const src=el.dataset.mine==="1"?(state.themes||[])[+el.dataset.i]:PRESETS[+el.dataset.i];if(src)setTheme(src,`Theme: ${src.name}`)},
-  thDel:()=>{state.themes=(state.themes||[]).filter((_,i)=>i!==+el.dataset.i);saveState();lsSet(LSC,state);renderSettings()},
+  thDel:()=>{state.themes=(state.themes||[]).filter((_,i)=>i!==+el.dataset.i);saveState();renderSettings()},
   thSave:()=>{const n=$("thName").value.trim()||theme.name.replace(/ \(edited\)$/,"")+" copy";state.themes=[...(state.themes||[]).filter(t=>t.name!==n),cleanTheme({...theme,name:n})].slice(-20);theme=cleanTheme({...theme,name:n});persistTheme();saveState();$("thName").value="";renderSettings();toast(`Saved “${n}”.`)},
   thImport:importTheme,thFile:()=>$("thFile").click(),
   thCopy:async()=>{try{await navigator.clipboard.writeText(shareCode());toast("Theme code copied.")}catch(err){$("thOut").select();toast("Select the code and copy it.")}},
@@ -1448,6 +1550,7 @@ document.addEventListener("click",e=>{
  if(A[a])A[a]();
 });
 if(!theme.fx.intro&&$("intro"))$("intro").remove();
+{const ss=lsGet(hasClaude()?SESSION_C:SESSION,null),w=$("intro")&&$("intro").querySelector(".iword span");if(w&&ss&&ss.name)w.textContent="Welcome back, "+normName(ss.name)}
 applyTheme(false);
 
 /* ================= start ================= */
@@ -1458,12 +1561,15 @@ function boot(){
 }
 function startLocal(){
  store.local=true;
- for(const k of Object.keys(data))data[k]=(lsGet(LS[k],[])||[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),...CLEAN[k](x)}));
- state=cleanState(lsGet(LSC,{}));
- if(state.theme&&!sameTheme(state.theme,theme)){theme=state.theme;lsSet("ss-theme",theme);applyTheme(false)}else{state.theme=theme;applyTheme(false)}
+ for(const k of Object.keys(data))data[k]=(lsGet(uk(LS[k]),[])||[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),...CLEAN[k](x)}));
+ state=cleanState(lsGet(uk(LSC),{}));
+ if(state.theme&&!sameTheme(state.theme,theme)){theme=state.theme;lsSet(uk("ss-theme"),theme);applyTheme(false)}else{state.theme=theme;applyTheme(false)}
 }
-const hasClaude=()=>!!(window.claude&&typeof window.claude.use==="function");
-function standalone(){startLocal();sample=apiCall;$("aiBtn").hidden=false;$("aiBtn").textContent="AI: ChatGPT";boot()}
+function standalone(){
+ store.local=true;sample=sample||apiCall;$("aiBtn").hidden=!(sample===apiCall);$("aiBtn").textContent="AI: ChatGPT";
+ const ss=lsGet(SESSION,null),users=lsGet(USERS,{}),u=ss&&ss.name&&users[ss.name.toLowerCase()];
+ if(u){user=u.name;startLocal();gate(true)}else showAuth();
+}
 let tries=0;
 (function decide(){
  if(hasClaude())return inClaude();
@@ -1475,27 +1581,28 @@ function inClaude(){
   try{sample=await window.claude.use("sample")}catch(e){sample=null}
   let db=null,uid=null;
   try{db=await window.claude.use("db");const u=await window.claude.use("user");uid=u&&await u.id()}catch(e){db=null}
-  if(!db||!uid){startLocal();boot();return}
+  if(!db||!uid){standalone();return}
   store.local=false;store.prof=db.doc("data/users/"+uid+"/profile");
   for(const k of Object.keys(data))store.cols[k]=store.prof.collection(k);
   try{const oldCol=db.collection("data/users/"+uid);const old=await oldCol.get();
    for(const d of old.docs){if(d.id==="profile")continue;await store.cols.items.doc(d.id).set(d.data());await oldCol.doc(d.id).delete()}}catch(e){}
   let gotP=false,gotI=false;
-  const timer=setTimeout(()=>{if(!booted){toast("Still connecting — your saved data may be out of date.");boot()}},10000);
-  const ready=()=>{if(gotP&&gotI){clearTimeout(timer);boot();refresh()}};
+  const login=()=>{const ss=lsGet(SESSION_C,null);if(!user&&ss&&state.account&&ss.name&&ss.name.toLowerCase()===state.account.name.toLowerCase())user=state.account.name;gate(true)};
+  const timer=setTimeout(()=>{if(!gated){toast("Still connecting — your saved data may be out of date.");login()}},10000);
+  const ready=()=>{if(gotP&&gotI){clearTimeout(timer);if(!gated){if($("auth").classList.contains("hide")||!document.body.classList.contains("authing"))login()}else refresh()}};
   store.prof.onSnapshot(s=>{
    if(s.exists){state=cleanState(s.data());
-    if(state.theme&&Date.now()-lastThemeEdit>2500&&!sameTheme(state.theme,theme)){theme=state.theme;lsSet("ss-theme",theme);applyTheme(false)}
+    if(state.theme&&Date.now()-lastThemeEdit>2500&&!sameTheme(state.theme,theme)){theme=state.theme;lsSet(uk("ss-theme"),theme);applyTheme(false)}
     else if(!state.theme)state.theme=theme;
     applyTheme(false)}
    if(!s.metadata.fromCache)gotP=true;
    if(booted&&!$("onboard").classList.contains("hide"))return;
-   ready();refresh();
+   ready();if(gated)refresh();
   },()=>{gotP=true;ready()});
   for(const k of Object.keys(data))store.cols[k].onSnapshot(s=>{
    data[k]=s.docs.map(d=>({id:d.id,...CLEAN[k](d.data()||{})}));
    if(k==="items"&&!s.metadata.fromCache)gotI=true;
-   if(k==="items")ready();refresh();
+   if(k==="items")ready();if(gated)refresh();
   },()=>{if(k==="items"){gotI=true;ready()}});
  })();
 }

@@ -6,6 +6,7 @@ Everything is in one file: `index.html`. No build step and no installs.
 
 ## Features
 
+- **Sign up / sign in:** the first time you open the app, a Welcome page asks for just a name and a password (no email). After that it remembers you and greets you with "Welcome back, [name]". Several people can have separate accounts on the same device. Accounts are saved in this browser for now, so other devices don't sync yet
 - **Class picker on first launch:** 22 built-in classes, from Algebra through Calculus and Statistics, Biology, Chemistry, Physics, Earth & Environmental Science, Anatomy, English, U.S. & World History, Government, Economics, Spanish, French, Computer Science, Psychology, Health and Art, plus your own custom classes
 - **A tab for each class:** a searchable reference sheet of formulas, vocabulary and key facts, that class's assignments and flashcards, and its current grade
 - **Assignments:** paste a Google Classroom to-do list, a syllabus or notes and AI sorts it by due date and class. Also includes an AI rundown of what to do first
@@ -15,7 +16,7 @@ Everything is in one file: `index.html`. No build step and no installs.
 - **Flashcards:** import Quizlet sets (Quizlet → ⋯ → Export → copy, then paste), make cards from notes with AI, or turn any class's reference sheet into a deck. Study mode has flip cards, shuffle, and Got it / Still learning
 - **Settings & themes:** six built-in themes (Pastel, Christmas with falling snow, Midnight, Ocean, Bubblegum and Sunset). A **pastel color wheel** and a **full color wheel** recolor any part of the app: page background, cards, tab bar, main and other buttons, button text, highlights, page text, header glows and each class's color. You can also change fonts, corner roundness and effects (opening animation, cursor motion, snow, header glow), save your own themes, and share or import themes as a code or `.json` file
 - **Without AI:** everything except paste-sorting, grade import, the rundown and AI-made cards and sheets works with no account
-- Everything is saved in your browser (localStorage)
+- Everything is saved in your browser (localStorage), separately for each account
 
 **Why copy-paste instead of logging in?** Quizlet and school grade sites like eSchool don't offer a way for other apps to sign in and read your data. Copy-paste works with all of them and keeps your password out of this app.
 
